@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Tiếng Anh Vui Nhộn</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+        }
+
+        .bubbly-input {
+            border: 3px dashed #818cf8;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            font-weight: 800;
+            text-align: center;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .bubbly-input:focus {
+            outline: none;
+            border-style: solid;
+            border-color: #ec4899;
+            background-color: #fce7f3;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- DỮ LIỆU CÂU HỎI (PHẦN 1 -> PHẦN 9) ---
+        const questionsData = [
+            // ==================== PHẦN 1 ====================
+            { id: 1, task: "Task 7: Put the verbs in the correct form.", textParts: ["There (be) ", " some carrots in the kitchen."], answers: [["are"]], theory: "Sử dụng There is / There are.", hint: "'carrots' là danh từ số nhiều đếm được, dùng tobe 'are'." },
+            { id: 2, task: "Task 7: Put the verbs in the correct form.", textParts: ["I'd like (be) ", " a teacher in the future."], answers: [["to be"]], theory: "Cấu trúc would like: would like + to V.", hint: "Sau 'I'd like' (I would like) cần một động từ có 'to'." },
+            { id: 3, task: "Task 7: Put the verbs in the correct form.", textParts: ["My school often (finish) ", " at 4.30 p.m every day."], answers: [["finishes"]], theory: "Thì Hiện tại đơn với ngôi thứ 3 số ít.", hint: "'My school' là số ít, động từ tận cùng bằng 'sh' thêm 'es'." },
+            { id: 4, task: "Task 7: Put the verbs in the correct form.", textParts: ["Listen! They (sing) ", " in the classroom."], answers: [["are singing"]], theory: "Thì Hiện tại tiếp diễn: Dấu hiệu 'Listen!'.", hint: "Hành động đang diễn ra lúc nói: S + is/am/are + V-ing." },
+            { id: 5, task: "Task 7: Put the verbs in the correct form.", textParts: ["Hoa (not do) ", " her homework in the afternoon. She (do) ", " it in the evening."], answers: [["does not do", "doesn't do"], ["does"]], theory: "Phủ định và khẳng định thì Hiện tại đơn.", hint: "Chủ ngữ 'Hoa' và 'She' là ngôi thứ 3 số ít, mượn trợ động từ 'doesn't' cho phủ định." },
+            
+            { id: 6, task: "Task 10: Find a mistake and correct it.", textParts: ["Where ", " you last weekend? (Lỗi: are)"], answers: [["were"]], theory: "Động từ tobe ở quá khứ.", hint: "Dấu hiệu 'last weekend' (cuối tuần trước) nên dùng tobe 'were' đi với 'you'." },
+            { id: 7, task: "Task 10: Find a mistake and correct it.", textParts: ["I ", " football with my friends yesterday afternoon. (Lỗi: play)"], answers: [["played"]], theory: "Thì quá khứ đơn: V-ed.", hint: "Dấu hiệu 'yesterday' (hôm qua), động từ có quy tắc thêm đuôi -ed." },
+            { id: 8, task: "Task 10: Find a mistake and correct it.", textParts: ["What ", " she doing? - Is (Lỗi: are)"], answers: [["is"]], theory: "Câu hỏi thì Hiện tại tiếp diễn.", hint: "Chủ ngữ là 'she' nên trợ động từ tobe phải là 'is'." },
+            { id: 9, task: "Task 10: Find a mistake and correct it.", textParts: ["Linda is ", " a book and Mai is writing. (Lỗi: read)"], answers: [["reading"]], theory: "Thì Hiện tại tiếp diễn: am/is/are + V-ing.", hint: "Cần dạng V-ing sau động từ tobe 'is'." },
+            { id: 10, task: "Task 10: Find a mistake and correct it.", textParts: ["Anna and Bella ", " skating at the park. (Lỗi: is)"], answers: [["are"]], theory: "Sự hòa hợp giữa Chủ ngữ và Động từ.", hint: "'Anna and Bella' là 2 người (số nhiều) nên dùng tobe 'are'." },
+            { id: 11, task: "Task 10: Find a mistake and correct it.", textParts: ["My sister likes ", " a puzzle when it's rainy. (Lỗi: do)"], answers: [["doing", "to do"]], theory: "Động từ theo sau 'like'.", hint: "Like + V-ing (hoặc to V) để chỉ sở thích." },
+
+            { id: 12, task: "Task 11: Rewrite the following sentences.", context: "The pharmacy is far from my house.", textParts: ["My house is not ", "."], answers: [["near the pharmacy", "close to the pharmacy"]], theory: "Cấu trúc khoảng cách: far from = not near.", hint: "Trái nghĩa với 'far from' (xa) là 'near' (gần)." },
+            { id: 13, task: "Task 11: Rewrite the following sentences.", context: "The post office is to the right of his house.", textParts: ["His house ", "."], answers: [["is to the left of the post office"]], theory: "Cấu trúc phương hướng vị trí.", hint: "Vật A ở bên phải vật B => Vật B ở 'to the left of' (bên trái) vật A." },
+            { id: 14, task: "Task 11: Rewrite the following sentences.", context: "I don't have a bookshelf in my room.", textParts: ["There ", "."], answers: [["is not a bookshelf in my room", "isn't a bookshelf in my room"]], theory: "Chuyển từ câu có động từ 'have' sang 'There is/are'.", hint: "Một giá sách (số ít) nên dùng phủ định của 'There is'." },
+            { id: 15, task: "Task 11: Rewrite the following sentences.", context: "There are four pens in my school bag.", textParts: ["My school bag ", "."], answers: [["has four pens"]], theory: "Chuyển cấu trúc 'There are' sang câu sở hữu 'have/has'.", hint: "'My school bag' là số ít nên dùng 'has'." },
+            { id: 16, task: "Task 11: Rewrite the following sentences.", context: "This snake is green.", textParts: ["This is a ", "."], answers: [["green snake"]], theory: "Chuyển tính từ đứng trước danh từ.", hint: "Tính từ 'green' bổ nghĩa cho danh từ 'snake'." },
+            { id: 17, task: "Task 11: Rewrite the following sentences.", context: "The boy is intelligent.", textParts: ["He is ", "."], answers: [["an intelligent boy", "intelligent"]], theory: "Cấu trúc mô tả: S + be + a/an + Adj + N.", hint: "'intelligent' bắt đầu bằng nguyên âm nên dùng 'an'." },
+            { id: 18, task: "Task 11: Rewrite the following sentences.", context: "These dolphins are very big.", textParts: ["They are ", "."], answers: [["very big dolphins", "big dolphins"]], theory: "Tạo cụm danh từ số nhiều.", hint: "Cụm danh từ: Tính từ + Danh từ số nhiều." },
+            { id: 19, task: "Task 11: Rewrite the following sentences.", context: "The hospital is behind the museum.", textParts: ["The museum is ", "."], answers: [["in front of the hospital"]], theory: "Cặp từ trái nghĩa chỉ vị trí.", hint: "Trái nghĩa với 'behind' (đằng sau) là 'in front of' (đằng trước)." },
+
+            // ==================== PHẦN 2 ====================
+            { id: 20, task: "Task 6: Put the verbs in the correct form.", textParts: ["I (not like) ", " coffee very much."], answers: [["do not like", "don't like"]], theory: "Phủ định thì Hiện tại đơn: don't/doesn't + V.", hint: "Chủ ngữ 'I' mượn trợ động từ 'don't'." },
+            { id: 21, task: "Task 6: Put the verbs in the correct form.", textParts: ["", " you often (eat) ", " lunch in the school canteen?"], answers: [["do", "Do"], ["eat"]], theory: "Câu hỏi thì Hiện tại đơn với chủ ngữ 'you'.", hint: "Dùng trợ động từ 'Do' đảo lên trước chủ ngữ." },
+            { id: 22, task: "Task 6: Put the verbs in the correct form.", textParts: ["Mrs. Thu can (speak) ", " English and Chinese."], answers: [["speak"]], theory: "Động từ khuyết thiếu (Modal verbs).", hint: "Sau 'can' động từ luôn giữ nguyên thể." },
+            { id: 23, task: "Task 6: Put the verbs in the correct form.", textParts: ["My brother (listen) ", " to music now."], answers: [["is listening"]], theory: "Thì Hiện tại tiếp diễn: Dấu hiệu 'now'.", hint: "S + is/am/are + V-ing." },
+            { id: 24, task: "Task 6: Put the verbs in the correct form.", textParts: ["He (not go) ", " skiing in the winter."], answers: [["does not go", "doesn't go"]], theory: "Hiện tại đơn diễn tả sự thật/thói quen.", hint: "Chủ ngữ 'He' mượn trợ động từ 'doesn't'." },
+            { id: 25, task: "Task 6: Put the verbs in the correct form.", textParts: ["", " you usually (jog) ", " in the morning? - Yes, I do."], answers: [["do", "Do"], ["jog"]], theory: "Câu hỏi thói quen Hiện tại đơn.", hint: "Trợ động từ 'Do' + you + V nguyên thể." },
+
+            { id: 26, task: "Task 10: Find a mistake and correct it.", textParts: ["I brush my ", " everyday. (Lỗi: tooth)"], answers: [["teeth"]], theory: "Danh từ số nhiều bất quy tắc.", hint: "Nhiều chiếc răng: tooth -> teeth." },
+            { id: 27, task: "Task 10: Find a mistake and correct it.", textParts: ["There are five ", " in my garden. (Lỗi: benchs)"], answers: [["benches"]], theory: "Cách tạo danh từ số nhiều.", hint: "Tận cùng là 'ch' thì thêm '-es'." },
+            { id: 28, task: "Task 10: Find a mistake and correct it.", textParts: ["My house ", " have six rooms. (Lỗi: are not)"], answers: [["does not", "doesn't"]], theory: "Phủ định của động từ thường.", hint: "Động từ 'have' thì dùng mượn trợ động từ 'doesn't'." },
+            { id: 29, task: "Task 10: Find a mistake and correct it.", textParts: ["My brother wants ", " black jeans. (Lỗi: any)"], answers: [["some"]], theory: "Từ chỉ số lượng (Quantifiers).", hint: "Trong câu khẳng định dùng 'some', câu phủ định/nghi vấn dùng 'any'." },
+            { id: 30, task: "Task 10: Find a mistake and correct it.", textParts: ["This is a ", ". (Lỗi: lion big)"], answers: [["big lion"]], theory: "Trật tự cụm danh từ.", hint: "Tính từ luôn đứng trước Danh từ bổ nghĩa cho nó." },
+            { id: 31, task: "Task 10: Find a mistake and correct it.", textParts: ["Put the doll ", " the robot. (Lỗi: near to)"], answers: [["near", "close to"]], theory: "Giới từ chỉ vị trí.", hint: "'near' không đi với 'to'. Có thể dùng 'near' hoặc 'close to'." },
+
+            { id: 32, task: "Task 11: Rewrite the following sentences.", context: "These are very beautiful peacocks.", textParts: ["These peacocks ", "."], answers: [["are very beautiful"]], theory: "Chuyển cụm danh từ làm Chủ ngữ.", hint: "These + Danh từ + tobe + Tính từ." },
+            { id: 33, task: "Task 11: Rewrite the following sentences.", context: "What is the price of this bag?", textParts: ["How ", " ?"], answers: [["much is this bag"]], theory: "Cấu trúc hỏi giá tiền.", hint: "What is the price of = How much is/are..." },
+            { id: 34, task: "Task 11: Rewrite the following sentences.", context: "How many trees are there in her garden?", textParts: ["How many trees does ", " ?"], answers: [["her garden have"]], theory: "Hỏi số lượng với sở hữu.", hint: "Thay 'are there' bằng động từ 'have/has'." },
+            { id: 35, task: "Task 11: Rewrite the following sentences.", context: "My school does not have thirty teachers.", textParts: ["There ", "."], answers: [["are not thirty teachers in my school", "aren't thirty teachers in my school"]], theory: "Cấu trúc There is / There are.", hint: "Biến chủ ngữ 'My school' thành cụm địa điểm 'in my school'." },
+            { id: 36, task: "Task 11: Rewrite the following sentences.", context: "His hobby is playing a board game.", textParts: ["He likes ", "."], answers: [["playing a board game"]], theory: "Diễn tả sở thích.", hint: "Hobby = thích làm gì (like + V-ing)." },
+
+            // ==================== PHẦN 3 ====================
+            { id: 37, task: "Task 7: Put the verbs in the correct form.", textParts: ["He (play) ", " volleyball every afternoon."], answers: [["plays"]], theory: "Hiện tại đơn.", hint: "Chủ ngữ 'He' -> thêm 's' vào động từ." },
+            { id: 38, task: "Task 7: Put the verbs in the correct form.", textParts: ["They (not listen) ", " to music every day."], answers: [["do not listen", "don't listen"]], theory: "Phủ định thì Hiện tại đơn.", hint: "Chủ ngữ 'They' dùng 'don't'." },
+            { id: 39, task: "Task 7: Put the verbs in the correct form.", textParts: ["He (listen) ", " to classical music at the moment."], answers: [["is listening"]], theory: "Hiện tại tiếp diễn: at the moment.", hint: "Hành động đang xảy ra -> is listening." },
+            { id: 40, task: "Task 7: Put the verbs in the correct form.", textParts: ["We (not be) ", " at the movie theater yesterday."], answers: [["were not", "weren't"]], theory: "Quá khứ đơn của tobe.", hint: "Dấu hiệu 'yesterday'. Chủ ngữ 'We' dùng 'were not'." },
+            { id: 41, task: "Task 7: Put the verbs in the correct form.", textParts: ["What ", " she (do) ", " in her free time?"], answers: [["does", "Does"], ["do"]], theory: "Câu hỏi WH thì Hiện tại đơn.", hint: "Hỏi thói quen rảnh rỗi -> trợ động từ 'does'." },
+
+            { id: 42, task: "Task 10: Find a mistake and correct it.", textParts: ["", " those your pants? - Yes, they are. (Lỗi: Is)"], answers: [["Are"]], theory: "Số nhiều của This/That là These/Those.", hint: "'those' và 'pants' là số nhiều, phải dùng 'Are'." },
+            { id: 43, task: "Task 10: Find a mistake and correct it.", textParts: ["How many blocks ", " she have? (Lỗi: do)"], answers: [["does"]], theory: "Trợ động từ ngôi thứ 3 số ít.", hint: "Chủ ngữ là 'she' phải đi với trợ động từ 'does'." },
+            { id: 44, task: "Task 10: Find a mistake and correct it.", textParts: ["He is ", " at the studio now. (Lỗi: dance)"], answers: [["dancing"]], theory: "Hiện tại tiếp diễn.", hint: "Sau tobe phải là V-ing." },
+            { id: 45, task: "Task 10: Find a mistake and correct it.", textParts: ["I'd like to ", " a kite with him. (Lỗi: flys)"], answers: [["fly"]], theory: "Would like + to V nguyên thể.", hint: "Bỏ đuôi -s của động từ đi." },
+            { id: 46, task: "Task 10: Find a mistake and correct it.", textParts: ["He can ", " pasta but he can't make soup. (Lỗi: makes)"], answers: [["make"]], theory: "Sau Modal verb.", hint: "Can + V(nguyên thể)." },
+            { id: 47, task: "Task 10: Find a mistake and correct it.", textParts: ["", " is Mai doing? She is singing. (Lỗi: Where)"], answers: [["What"]], theory: "Đại từ để hỏi phù hợp.", hint: "Hỏi hành động (singing) dùng 'What', không dùng 'Where'." },
+
+            { id: 48, task: "Task 11: Rewrite the following sentences.", context: "My house is behind the school.", textParts: ["The school ", "."], answers: [["is in front of my house"]], theory: "Câu vị trí trái nghĩa.", hint: "Trái với đằng sau là đằng trước (in front of)." },
+            { id: 49, task: "Task 11: Rewrite the following sentences.", context: "The red skirt is to the right of the blue jacket.", textParts: ["The blue jacket ", "."], answers: [["is to the left of the red skirt"]], theory: "Phương hướng.", hint: "Trái với bên phải là bên trái." },
+            { id: 50, task: "Task 11: Rewrite the following sentences.", context: "He wants to buy some books.", textParts: ["He'd ", "."], answers: [["like to buy some books"]], theory: "Want = Would like.", hint: "He'd = He would. Cấu trúc: would like to + V." },
+            { id: 51, task: "Task 11: Rewrite the following sentences.", context: "The bakery is not near the stadium.", textParts: ["The stadium ", "."], answers: [["is far from the bakery"]], theory: "Khoảng cách.", hint: "not near = far from." },
+            { id: 52, task: "Task 11: Rewrite the following sentences.", context: "I like beef.", textParts: ["Beef ", "."], answers: [["is my favorite food"]], theory: "Sở thích và đồ ăn yêu thích.", hint: "Chuyển sang cấu trúc: Món ăn + is my favorite food." },
+
+            // ==================== PHẦN 4 ====================
+            { id: 53, task: "Task 6: Put the verbs in the correct form.", textParts: ["What is he doing? He (play) ", " soccer at the soccer field."], answers: [["is playing"]], theory: "Trả lời câu hỏi tiếp diễn.", hint: "Dùng thì hiện tại tiếp diễn." },
+            { id: 54, task: "Task 6: Put the verbs in the correct form.", textParts: ["I want (ride) ", " a bike with my sister."], answers: [["to ride"]], theory: "Cấu trúc Want + to V.", hint: "Sau want dùng to-V." },
+            { id: 55, task: "Task 6: Put the verbs in the correct form.", textParts: ["They (skate) ", " at the skate park now."], answers: [["are skating"]], theory: "Hiện tại tiếp diễn.", hint: "Dấu hiệu 'now'." },
+            { id: 56, task: "Task 6: Put the verbs in the correct form.", textParts: ["I'd like (make) ", " a snowman in snowy weather."], answers: [["to make"]], theory: "would like + to V.", hint: "Luôn dùng động từ có 'to'." },
+            { id: 57, task: "Task 6: Put the verbs in the correct form.", textParts: ["He (not go) ", " fishing in the winter."], answers: [["does not go", "doesn't go"]], theory: "Sự thật ở hiện tại.", hint: "Thêm 'doesn't' trước động từ." },
+            { id: 58, task: "Task 6: Put the verbs in the correct form.", textParts: ["He (not be) ", " at the amusement park last month."], answers: [["was not", "wasn't"]], theory: "Quá khứ đơn tobe.", hint: "Dấu hiệu 'last month', chủ ngữ số ít." },
+
+            { id: 59, task: "Task 10: Find a mistake and correct it.", textParts: ["My favorite subjects ", " English and Maths. (Lỗi: is)"], answers: [["are"]], theory: "Chủ ngữ số nhiều.", hint: "'subjects' có 2 môn nên phải dùng 'are'." },
+            { id: 60, task: "Task 10: Find a mistake and correct it.", textParts: ["I ", " football with my friends yesterday. (Lỗi: play)"], answers: [["played"]], theory: "Thì Quá khứ đơn.", hint: "Dấu hiệu yesterday." },
+            { id: 61, task: "Task 10: Find a mistake and correct it.", textParts: ["My sister doesn't ", " Science on Tuesdays. (Lỗi: has)"], answers: [["have"]], theory: "Động từ sau trợ động từ phủ định.", hint: "Sau 'doesn't' động từ giữ nguyên (have)." },
+            { id: 62, task: "Task 10: Find a mistake and correct it.", textParts: ["There ", " elephants, bears, pandas in the zoo. (Lỗi: is)"], answers: [["are"]], theory: "Liệt kê danh từ số nhiều.", hint: "Nhiều con vật -> dùng There are." },
+
+            { id: 63, task: "Task 11: Rewrite the following sentences.", context: "What does she want to eat?", textParts: ["What would ", " ?"], answers: [["she like to eat"]], theory: "want = would like.", hint: "Câu hỏi: What would + S + like + to V?" },
+            { id: 64, task: "Task 11: Rewrite the following sentences.", context: "Her favorite color is pink.", textParts: ["She ", "."], answers: [["likes pink best", "likes pink"]], theory: "Nói về sự yêu thích.", hint: "S + likes + X + best." },
+            { id: 65, task: "Task 11: Rewrite the following sentences.", context: "What is his age?", textParts: ["How ", " ?"], answers: [["old is he"]], theory: "Hỏi tuổi.", hint: "How old + tobe + S?" },
+            { id: 66, task: "Task 11: Rewrite the following sentences.", context: "I like English.", textParts: ["My ", "."], answers: [["favorite subject is English"]], theory: "Sở thích về môn học.", hint: "My favorite subject is..." },
+            { id: 67, task: "Task 11: Rewrite the following sentences.", context: "There is a dice near a block.", textParts: ["A block ", "."], answers: [["is near a dice"]], theory: "Đổi vị trí A gần B = B gần A.", hint: "Sử dụng lại từ 'near'." },
+            { id: 68, task: "Task 11: Rewrite the following sentences.", context: "The robots are behind the cards.", textParts: ["The cards ", "."], answers: [["are in front of the robots"]], theory: "Từ trái nghĩa chỉ vị trí.", hint: "Trái với đằng sau là đằng trước." },
+            { id: 69, task: "Task 11: Rewrite the following sentences.", context: "Minh likes to take photos of animals.", textParts: ["Minh enjoys ", "."], answers: [["taking photos of animals"]], theory: "Like to V = Enjoy V-ing.", hint: "Động từ sau enjoy phải thêm đuôi -ing." },
+            { id: 70, task: "Task 11: Rewrite the following sentences.", context: "Why don't we buy some flowers at the market?", textParts: ["Let's ", "."], answers: [["buy some flowers at the market"]], theory: "Câu đề nghị: Why don't we + V = Let's + V.", hint: "Giữ nguyên đoạn động từ phía sau." },
+
+            // ==================== PHẦN 5 ====================
+            { id: 71, task: "Task 7: Put the verbs in the correct form.", textParts: ["Mr. Lam can (speak) ", " English and Chinese."], answers: [["speak"]], theory: "Động từ khuyết thiếu.", hint: "Giữ nguyên sau 'can'." },
+            { id: 72, task: "Task 7: Put the verbs in the correct form.", textParts: ["Hoa (not do) ", " her homework in the afternoon."], answers: [["does not do", "doesn't do"]], theory: "Phủ định thì Hiện tại đơn.", hint: "Chủ ngữ ngôi 3 số ít." },
+            { id: 73, task: "Task 7: Put the verbs in the correct form.", textParts: ["", " he (like) ", " milk or tea?"], answers: [["Does", "does"], ["like"]], theory: "Câu hỏi lựa chọn.", hint: "Dùng trợ động từ Does." },
+            { id: 74, task: "Task 7: Put the verbs in the correct form.", textParts: ["She likes (read) ", " books in her free time."], answers: [["reading"]], theory: "Sở thích (likes + V-ing).", hint: "Sau like thường dùng V-ing để diễn tả thói quen sở thích." },
+            { id: 75, task: "Task 7: Put the verbs in the correct form.", textParts: ["", " you usually (jog) ", " in the morning?"], answers: [["Do", "do"], ["jog"]], theory: "Câu hỏi thì Hiện tại đơn.", hint: "Trợ động từ 'Do'." },
+
+            { id: 76, task: "Task 10: Find a mistake and correct it.", textParts: ["How many ", " do you have? (Lỗi: book)"], answers: [["books"]], theory: "Sau How many.", hint: "Phải dùng danh từ đếm được số nhiều." },
+            { id: 77, task: "Task 10: Find a mistake and correct it.", textParts: ["Nga ", " play the keyboard well. (Lỗi: don't)"], answers: [["doesn't", "does not"]], theory: "Trợ động từ.", hint: "Nga là số ít, dùng doesn't." },
+            { id: 78, task: "Task 10: Find a mistake and correct it.", textParts: ["There ", " two rulers on the table. (Lỗi: is)"], answers: [["are"]], theory: "Tobe cho số nhiều.", hint: "Có tận 2 cây thước nên dùng 'are'." },
+            { id: 79, task: "Task 10: Find a mistake and correct it.", textParts: ["He ", " math and geography today. (Lỗi: have)"], answers: [["has"]], theory: "Động từ 'have' chia theo chủ ngữ số ít.", hint: "He -> has." },
+            { id: 80, task: "Task 10: Find a mistake and correct it.", textParts: ["She doesn't go to school ", " Sundays. (Lỗi: in)"], answers: [["on"]], theory: "Giới từ đi với thứ trong tuần.", hint: "Luôn dùng 'on' trước ngày thứ." },
+
+            { id: 81, task: "Task 11: Rewrite the following sentences.", context: "There are four rooms in my house.", textParts: ["My house ", "."], answers: [["has four rooms"]], theory: "Chuyển sang câu sở hữu.", hint: "My house + has..." },
+            { id: 82, task: "Task 11: Rewrite the following sentences.", context: "I would like to play basketball.", textParts: ["I want ", "."], answers: [["to play basketball"]], theory: "would like = want.", hint: "want + to V." },
+            { id: 83, task: "Task 11: Rewrite the following sentences.", context: "How about going to the stadium?", textParts: ["Would ", " ?"], answers: [["you like to go to the stadium"]], theory: "Câu mời/đề nghị.", hint: "How about V-ing = Would you like to V?" },
+            { id: 84, task: "Task 11: Rewrite the following sentences.", context: "I like Science best.", textParts: ["My ", "."], answers: [["favorite subject is Science"]], theory: "Diễn tả sự yêu thích nhất.", hint: "Môn học tôi thích nhất là..." },
+            { id: 85, task: "Task 11: Rewrite the following sentences.", context: "I go to Ha Noi by car.", textParts: ["I drive ", "."], answers: [["to Ha Noi"]], theory: "Phương tiện -> Hành động.", hint: "Đi bằng ô tô = Lái xe (drive)." },
+
+            // ==================== PHẦN 6 ====================
+            { id: 86, task: "Task 7: Put the verbs in the correct form.", textParts: ["Trang isn't in her room at the moment. She (cook) ", " in the kitchen."], answers: [["is cooking"]], theory: "Hiện tại tiếp diễn diễn tả hđ đang xảy ra.", hint: "Dấu hiệu 'at the moment'." },
+            { id: 87, task: "Task 7: Put the verbs in the correct form.", textParts: ["Would you like (have) ", " breakfast with eggs, children?"], answers: [["to have"]], theory: "Would like + to V.", hint: "Luôn dùng động từ có 'to'." },
+            { id: 88, task: "Task 7: Put the verbs in the correct form.", textParts: ["Linda (not go) ", " to the movie theater twice a week."], answers: [["does not go", "doesn't go"]], theory: "Tần suất (twice a week) -> Hiện tại đơn.", hint: "Mượn trợ động từ 'doesn't'." },
+            { id: 89, task: "Task 7: Put the verbs in the correct form.", textParts: ["He (not be) ", " at the amusement park last month."], answers: [["was not", "wasn't"]], theory: "Quá khứ đơn (last month).", hint: "Tobe số ít là 'was'." },
+            { id: 90, task: "Task 7: Put the verbs in the correct form.", textParts: ["You should (bring) ", " your umbrella because it is rainy today."], answers: [["bring"]], theory: "Khuyên bảo: should + V.", hint: "Động từ giữ nguyên." },
+
+            { id: 91, task: "Task 10: Find a mistake and correct it.", textParts: ["My school ", " at 11.30. (Lỗi: finish)"], answers: [["finishes"]], theory: "Thêm -es.", hint: "Chủ ngữ số ít, đuôi -sh." },
+            { id: 92, task: "Task 10: Find a mistake and correct it.", textParts: ["What ", " your sister do? (Lỗi: do)"], answers: [["does"]], theory: "Trợ động từ.", hint: "Sister là 1 người, dùng 'does'." },
+            { id: 93, task: "Task 10: Find a mistake and correct it.", textParts: ["I go to school ", " 6.40. (Lỗi: in)"], answers: [["at"]], theory: "Giới từ chỉ giờ.", hint: "Dùng 'at' trước giờ." },
+            { id: 94, task: "Task 10: Find a mistake and correct it.", textParts: ["The bank is between the hotel ", " the museum. (Lỗi: with)"], answers: [["and"]], theory: "Cấu trúc between A and B.", hint: "Giữa A và B dùng 'and'." },
+            { id: 95, task: "Task 10: Find a mistake and correct it.", textParts: ["Is there a photocopy store to the left ", " your house? (Lỗi: on)"], answers: [["of"]], theory: "Giới từ: to the left of.", hint: "Dùng 'of'." },
+
+            { id: 96, task: "Task 11: Rewrite the following sentences.", context: "My mother often drives to work.", textParts: ["My mother often goes ", "."], answers: [["to work by car"]], theory: "Phương tiện: Lái xe = đi bằng xe hơi.", hint: "goes to work by car." },
+            { id: 97, task: "Task 11: Rewrite the following sentences.", context: "How old is she?", textParts: ["What ", " ?"], answers: [["is her age"]], theory: "Hỏi tuổi.", hint: "What is her age?" },
+            { id: 98, task: "Task 11: Rewrite the following sentences.", context: "How is the weather today?", textParts: ["What ", " ?"], answers: [["is the weather like today"]], theory: "Hỏi thời tiết.", hint: "What is the weather like?" },
+            { id: 99, task: "Task 11: Rewrite the following sentences.", context: "These jeans are blue", textParts: ["These ", "."], answers: [["are blue jeans"]], theory: "Cụm danh từ.", hint: "These are + Adj + N." },
+            { id: 100, task: "Task 11: Rewrite the following sentences.", context: "There are 40 monkeys in the cage.", textParts: ["The cage ", "."], answers: [["has 40 monkeys"]], theory: "Câu sở hữu chỉ sự chứa đựng.", hint: "The cage has..." },
+
+            // ==================== PHẦN 7 ====================
+            { id: 101, task: "Task 7: Put the verbs in the correct form.", textParts: ["My brother (go) ", " to school from Mondays to Fridays."], answers: [["goes"]], theory: "Thói quen lặp lại.", hint: "Chủ ngữ số ít -> goes." },
+            { id: 102, task: "Task 7: Put the verbs in the correct form.", textParts: ["My aunt (be) ", " a doctor."], answers: [["is"]], theory: "Nghề nghiệp dùng tobe hiện tại.", hint: "Chủ ngữ số ít -> is." },
+            { id: 103, task: "Task 7: Put the verbs in the correct form.", textParts: ["They (not be) ", " on the beach last Sunday."], answers: [["were not", "weren't"]], theory: "Quá khứ tobe số nhiều.", hint: "Dấu hiệu 'last'." },
+            { id: 104, task: "Task 7: Put the verbs in the correct form.", textParts: ["Linda and Lucy (cook) ", " in the kitchen now."], answers: [["are cooking"]], theory: "Tiếp diễn số nhiều.", hint: "Dấu hiệu 'now', 2 người." },
+            { id: 105, task: "Task 7: Put the verbs in the correct form.", textParts: ["I (play) ", " basketball yesterday."], answers: [["played"]], theory: "Quá khứ đơn động từ có quy tắc.", hint: "Thêm -ed." },
+
+            { id: 106, task: "Task 10: Find a mistake and correct it.", textParts: ["He doesn't ", " small ears. (Lỗi: has)"], answers: [["have"]], theory: "Sau trợ động từ.", hint: "Giữ nguyên have." },
+            { id: 107, task: "Task 10: Find a mistake and correct it.", textParts: ["Is your grandpa strong ", " weak? (Lỗi: and)"], answers: [["or"]], theory: "Câu hỏi lựa chọn.", hint: "Mạnh khỏe hay yếu? Dùng 'or'." },
+            { id: 108, task: "Task 10: Find a mistake and correct it.", textParts: ["Lan has ", " hair. (Lỗi: curly long)"], answers: [["long curly"]], theory: "Trật tự tính từ: Kích cỡ trước Hình dáng.", hint: "Dài rồi mới tới xoăn." },
+            { id: 109, task: "Task 10: Find a mistake and correct it.", textParts: ["", " was your weekend? It was boring. (Lỗi: What)"], answers: [["How"]], theory: "Hỏi như thế nào.", hint: "Dùng How." },
+            { id: 110, task: "Task 10: Find a mistake and correct it.", textParts: ["Last weekend was ", ". (Lỗi: excited)"], answers: [["exciting"]], theory: "Tính từ đuôi -ing miêu tả sự vật/sự việc.", hint: "Cuối tuần thú vị dùng exciting." },
+
+            { id: 111, task: "Task 11: Rewrite the following sentences.", context: "My father likes reading books when it's rainy.", textParts: ["My father enjoys ", "."], answers: [["reading books when it's rainy"]], theory: "Like V-ing = Enjoy V-ing.", hint: "Giữ nguyên vế sau." },
+            { id: 112, task: "Task 11: Rewrite the following sentences.", context: "How old are you?", textParts: ["What ", " ?"], answers: [["is your age"]], theory: "Hỏi tuổi.", hint: "What is your age?" },
+            { id: 113, task: "Task 11: Rewrite the following sentences.", context: "That elephant is big.", textParts: ["It's ", "."], answers: [["a big elephant"]], theory: "Tạo cụm danh từ.", hint: "It is a + Adj + N." },
+            { id: 114, task: "Task 11: Rewrite the following sentences.", context: "Are there twenty classrooms in your school?", textParts: ["Does ", " ?"], answers: [["your school have twenty classrooms"]], theory: "Hỏi sự sở hữu của nơi chốn.", hint: "Does your school have..." },
+            { id: 115, task: "Task 11: Rewrite the following sentences.", context: "The hospital is behind the museum.", textParts: ["The museum ", "."], answers: [["is in front of the hospital"]], theory: "Vị trí đối lập.", hint: "in front of." },
+
+            { id: 116, task: "Task 6: Put the verbs in the correct form.", textParts: ["There (not be) ", " carrots in the box."], answers: [["are not", "aren't"]], theory: "There is / There are.", hint: "carrots số nhiều." },
+            { id: 117, task: "Task 6: Put the verbs in the correct form.", textParts: ["She usually (eat) ", " eggs with rice for lunch."], answers: [["eats"]], theory: "Hiện tại đơn thói quen.", hint: "thêm s." },
+            { id: 118, task: "Task 6: Put the verbs in the correct form.", textParts: ["Mary (go) (swim) ", " when it is hot."], answers: [["goes swimming"]], theory: "Cấu trúc đi bơi.", hint: "go swimming -> chia là goes swimming." },
+            { id: 119, task: "Task 6: Put the verbs in the correct form.", textParts: ["Where are you, Peter? I (be) ", " upstairs, Mom."], answers: [["am"]], theory: "Tobe của I.", hint: "I am." },
+            { id: 120, task: "Task 6: Put the verbs in the correct form.", textParts: ["Jimmy can (make) ", " pancakes, but he can't (cook) ", " dinner."], answers: [["make"], ["cook"]], theory: "Sau can/can't.", hint: "Cả hai đều giữ nguyên." },
+            { id: 121, task: "Task 6: Put the verbs in the correct form.", textParts: ["Look! He (run) ", " down the stair."], answers: [["is running"]], theory: "Tiếp diễn dấu hiệu Look!.", hint: "Nhân đôi phụ âm n." },
+            { id: 122, task: "Task 6: Put the verbs in the correct form.", textParts: ["What ", " your mother (do) ", " ? She is an office worker."], answers: [["does", "Does"], ["do"]], theory: "Hỏi nghề nghiệp.", hint: "What does S do?" },
+            { id: 123, task: "Task 6: Put the verbs in the correct form.", textParts: ["You should (bring) ", " your cap because it's sunny today."], answers: [["bring"]], theory: "Khuyên bảo.", hint: "Giữ nguyên." },
+            { id: 124, task: "Task 6: Put the verbs in the correct form.", textParts: ["What would you like (do) ", " when it's snowy?"], answers: [["to do"]], theory: "would like to V.", hint: "thêm to." },
+
+            // ==================== PHẦN 8 ====================
+            { id: 125, task: "Task 7: Put the verbs in the correct form.", textParts: ["Duong (not /like) ", " English because it is difficult."], answers: [["does not like", "doesn't like"]], theory: "Phủ định hiện tại đơn.", hint: "Dùng doesn't." },
+            { id: 126, task: "Task 7: Put the verbs in the correct form.", textParts: ["My birthday (be) ", " on the second of May."], answers: [["is"]], theory: "Sự thật.", hint: "Dùng is." },
+            { id: 127, task: "Task 7: Put the verbs in the correct form.", textParts: ["Bao and Minh (play) ", " soccer at the moment."], answers: [["are playing"]], theory: "Tiếp diễn 2 người.", hint: "are + V-ing." },
+            { id: 128, task: "Task 7: Put the verbs in the correct form.", textParts: ["(Be) ", " you at the cinema last weekend?"], answers: [["Were", "were"]], theory: "Câu hỏi quá khứ.", hint: "Dùng Were." },
+            { id: 129, task: "Task 7: Put the verbs in the correct form.", textParts: ["Nam's father is a doctor. He (work) ", " in Thanh Nhan hospital."], answers: [["works"]], theory: "Sự thật hiện tại.", hint: "Thêm s." },
+            { id: 130, task: "Task 7: Put the verbs in the correct form.", textParts: ["He would like (fly) ", " a kite when it's windy."], answers: [["to fly"]], theory: "Would like to.", hint: "to V." },
+            { id: 131, task: "Task 7: Put the verbs in the correct form.", textParts: ["They (be not) ", " at the zoo last Sunday."], answers: [["were not", "weren't"]], theory: "Phủ định quá khứ.", hint: "weren't." },
+            { id: 132, task: "Task 7: Put the verbs in the correct form.", textParts: ["He (not do) ", " morning exercises regularly."], answers: [["does not do", "doesn't do"]], theory: "Dấu hiệu regularly.", hint: "Hiện tại đơn mượn doesn't." },
+            { id: 133, task: "Task 7: Put the verbs in the correct form.", textParts: ["My mother (like) ", " cooking for my family."], answers: [["likes"]], theory: "Hiện tại đơn.", hint: "Thêm s." },
+            { id: 134, task: "Task 7: Put the verbs in the correct form.", textParts: ["They (not be) ", " doctors."], answers: [["are not", "aren't"]], theory: "Sự thật/Nghề nghiệp.", hint: "aren't." },
+
+            { id: 135, task: "Task 10: Find a mistake and correct it.", textParts: ["My brother wants ", " black jeans. (Lỗi: any)"], answers: [["some"]], theory: "Câu khẳng định dùng some.", hint: "Tránh nhầm với phủ định/nghi vấn." },
+            { id: 136, task: "Task 10: Find a mistake and correct it.", textParts: ["How many ", " are there in her house? (Lỗi: clock)"], answers: [["clocks"]], theory: "Sau How many.", hint: "Danh từ số nhiều." },
+            { id: 137, task: "Task 10: Find a mistake and correct it.", textParts: ["Put the doll ", " the robot. (Lỗi: near to)"], answers: [["near", "close to"]], theory: "Lỗi giới từ.", hint: "near hoặc close to." },
+            { id: 138, task: "Task 10: Find a mistake and correct it.", textParts: ["They like ", ". They can dance very well. (Lỗi: dance)"], answers: [["dancing", "to dance"]], theory: "Sau like.", hint: "V-ing." },
+            { id: 139, task: "Task 10: Find a mistake and correct it.", textParts: ["Is there ", " apple on the table? (Lỗi: any)"], answers: [["an"]], theory: "Số ít thì dùng a/an.", hint: "Apple dùng mạo từ an." },
+            { id: 140, task: "Task 10: Find a mistake and correct it.", textParts: ["How ", " is your pen? It's eight thousand dong. (Lỗi: many)"], answers: [["much"]], theory: "Hỏi giá tiền.", hint: "How much." },
+            { id: 141, task: "Task 10: Find a mistake and correct it.", textParts: ["That is ", " elephant. It's big. (Lỗi: a)"], answers: [["an"]], theory: "Mạo từ.", hint: "Bắt đầu bằng nguyên âm e." },
+            { id: 142, task: "Task 10: Find a mistake and correct it.", textParts: ["He ", " at the amusement park last Sunday. (Lỗi: is)"], answers: [["was"]], theory: "Quá khứ.", hint: "was." },
+
+            { id: 143, task: "Task 11: Rewrite the following sentences.", context: "How much are these shoes?", textParts: ["How much do ", " ?"], answers: [["these shoes cost"]], theory: "Hỏi giá với động từ cost.", hint: "do + N số nhiều + cost." },
+            { id: 144, task: "Task 11: Rewrite the following sentences.", context: "I would not like an onion.", textParts: ["I don't ", "."], answers: [["want an onion"]], theory: "would like = want.", hint: "Câu phủ định: don't want." },
+            { id: 145, task: "Task 11: Rewrite the following sentences.", context: "We usually ride to school.", textParts: ["We usually go ", "."], answers: [["to school by bike"]], theory: "Phương tiện đi xe đạp.", hint: "go to school by bike." },
+            { id: 146, task: "Task 11: Rewrite the following sentences.", context: "Do you and your friends walk to school every day?", textParts: ["Do you and your friends go ", " ?"], answers: [["to school on foot every day", "to school on foot"]], theory: "Đi bộ = on foot.", hint: "go to school on foot." },
+            { id: 147, task: "Task 11: Rewrite the following sentences.", context: "What drink do you like?", textParts: ["What is ", " ?"], answers: [["your favorite drink"]], theory: "Hỏi về đồ yêu thích nhất.", hint: "favorite drink." },
+            { id: 148, task: "Task 11: Rewrite the following sentences.", context: "Let's go to the movie theatre tonight.", textParts: ["How about ", " ?"], answers: [["going to the movie theatre tonight", "going to the movie theater tonight"]], theory: "Câu đề nghị How about V-ing.", hint: "going." },
+            { id: 149, task: "Task 11: Rewrite the following sentences.", context: "Lan's hair is long.", textParts: ["Lan has ", "."], answers: [["long hair"]], theory: "Miêu tả sở hữu.", hint: "has long hair." },
+            { id: 150, task: "Task 11: Rewrite the following sentences.", context: "Are there a TV in her room?", textParts: ["Does ", " ?"], answers: [["her room have a TV"]], theory: "Chuyển câu hỏi sự tồn tại thành sở hữu.", hint: "Does + place + have + object." },
+
+            // ==================== PHẦN 9 ====================
+            { id: 151, task: "Task 10: Find a mistake and correct it.", textParts: ["I want ", " black jeans. (Lỗi: a)"], answers: [["some", ""]], theory: "Jeans luôn ở số nhiều.", hint: "Không dùng 'a', có thể dùng 'some'." },
+            { id: 152, task: "Task 10: Find a mistake and correct it.", textParts: ["What ", " she wearing? (Lỗi: are)"], answers: [["is"]], theory: "Tobe đi với she.", hint: "Dùng is." },
+            { id: 153, task: "Task 10: Find a mistake and correct it.", textParts: ["", " she like reading comic books? (Lỗi: Do)"], answers: [["Does"]], theory: "Trợ động từ.", hint: "she -> does." },
+            { id: 154, task: "Task 10: Find a mistake and correct it.", textParts: ["What colour ", " the pen? - It's pink. (Lỗi: are)"], answers: [["is"]], theory: "The pen số ít.", hint: "Dùng is." },
+            { id: 155, task: "Task 10: Find a mistake and correct it.", textParts: ["My father ", " big ears and big eyes. (Lỗi: have)"], answers: [["has"]], theory: "Chia động từ have.", hint: "father -> has." },
+
+            { id: 156, task: "Task 11: Rewrite the following sentences.", context: "Lam would like to fly a kite when it's windy.", textParts: ["Lam enjoys ", "."], answers: [["flying a kite when it's windy"]], theory: "Enjoy + V-ing.", hint: "flying." },
+            { id: 157, task: "Task 11: Rewrite the following sentences.", context: "Is there a dining room in your house?", textParts: ["Does your house ", " ?"], answers: [["have a dining room"]], theory: "Câu hỏi dạng sở hữu.", hint: "have a dining room." },
+            { id: 158, task: "Task 11: Rewrite the following sentences.", context: "Ha walks to school at 7 o'clock a.m.", textParts: ["Ha goes ", "."], answers: [["to school on foot at 7 o'clock a.m.", "to school on foot at 7 a.m."]], theory: "walk = go on foot.", hint: "go to school on foot." },
+            { id: 159, task: "Task 11: Rewrite the following sentences.", context: "Mai's class has twelve boys and ten girls.", textParts: ["There are ", "."], answers: [["twelve boys and ten girls in Mai's class", "12 boys and 10 girls in Mai's class"]], theory: "There are.", hint: "Đảo ngữ cảnh về đằng sau." },
+            { id: 160, task: "Task 11: Rewrite the following sentences.", context: "I like fries best.", textParts: ["My favourite ", "."], answers: [["food is fries"]], theory: "Favourite.", hint: "food is fries." }
+        ];
+
+        // --- COMPONENT CHÍNH CỦA ỨNG DỤNG ---
+        const App = () => {
+            const [studentName, setStudentName] = useState("");
+            const [hasStarted, setHasStarted] = useState(false);
+            
+            // Trạng thái bài làm
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [completed, setCompleted] = useState(new Array(questionsData.length).fill(false));
+            const [wrongAttempts, setWrongAttempts] = useState(new Array(questionsData.length).fill(0));
+            const [firstTryCorrect, setFirstTryCorrect] = useState([]);
+            const [currentInputs, setCurrentInputs] = useState({});
+            
+            const [showReport, setShowReport] = useState(false);
+            
+            // Trạng thái UI (Dropdown & Modals)
+            const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+            const [feedback, setFeedback] = useState({ visible: false, type: "", message: "", hint: "" });
+
+            const totalCompleted = completed.filter(c => c).length;
+            const progressPercent = (totalCompleted / questionsData.length) * 100;
+            const isAllFinished = totalCompleted === questionsData.length;
+
+            const handleStart = (e) => {
+                e.preventDefault();
+                if (studentName.trim().length > 0) {
+                    setHasStarted(true);
+                }
+            };
+
+            const handleInputChange = (index, value) => {
+                setCurrentInputs(prev => ({ ...prev, [index]: value }));
+            };
+
+            const checkAnswer = () => {
+                const currentQuestion = questionsData[currentIndex];
+                let isCorrect = true;
+
+                // Kiểm tra tất cả các ô trống
+                currentQuestion.answers.forEach((validAnswersArr, i) => {
+                    const userVal = (currentInputs[i] || "").trim().toLowerCase();
+                    const isValid = validAnswersArr.some(ans => ans.toLowerCase() === userVal);
+                    if (!isValid) isCorrect = false;
+                });
+
+                if (isCorrect) {
+                    const newCompleted = [...completed];
+                    newCompleted[currentIndex] = true;
+                    setCompleted(newCompleted);
+
+                    if (wrongAttempts[currentIndex] === 0 && !firstTryCorrect.includes(currentIndex)) {
+                        setFirstTryCorrect(prev => [...prev, currentIndex]);
+                    }
+
+                    setFeedback({
+                        visible: true,
+                        type: "correct",
+                        message: "Chính xác! Cực kỳ xuất sắc! 🌟",
+                        hint: `Giải thích: ${currentQuestion.hint}`
+                    });
+                } else {
+                    const newAttempts = [...wrongAttempts];
+                    newAttempts[currentIndex] += 1;
+                    setWrongAttempts(newAttempts);
+
+                    setFeedback({
+                        visible: true,
+                        type: "incorrect",
+                        message: "Ôi sai mất rồi! 😢",
+                        hint: currentQuestion.hint
+                    });
+                }
+            };
+
+            const closeFeedbackAndNext = () => {
+                const wasCorrect = feedback.type === "correct";
+                setFeedback({ visible: false, type: "", message: "", hint: "" });
+                
+                if (wasCorrect) {
+                    setCurrentInputs({});
+                    if (isAllFinished) {
+                        setShowReport(true);
+                    } else {
+                        // Tự động tìm câu chưa làm tiếp theo
+                        let nextIdx = (currentIndex + 1) % questionsData.length;
+                        while (completed[nextIdx] && !isAllFinished) {
+                            nextIdx = (nextIdx + 1) % questionsData.length;
+                        }
+                        setCurrentIndex(nextIdx);
+                    }
+                }
+            };
+
+            const navigateToQuestion = (idx) => {
+                setCurrentIndex(idx);
+                setCurrentInputs({});
+                setIsDropdownOpen(false);
+            };
+
+            // MÀN HÌNH NHẬP TÊN
+            if (!hasStarted) {
+                return (
+                    <div className="flex items-center justify-center min-h-screen p-4">
+                        <div className="bg-white rounded-3xl shadow-2xl p-8 md:p-12 max-w-lg w-full text-center animate-pop">
+                            <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-indigo-600 mb-6">
+                                BÀI TẬP TIẾNG ANH
+                            </h1>
+                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🚀</text></svg>" alt="Rocket" className="w-24 h-24 mx-auto mb-6 animate-bounce" />
+                            <p className="text-gray-600 font-bold mb-6 text-lg">Hành trình 160 câu hỏi bắt đầu!</p>
+                            <form onSubmit={handleStart} className="space-y-6">
+                                <input 
+                                    type="text" 
+                                    placeholder="Nhập tên của bạn vào đây..." 
+                                    value={studentName}
+                                    onChange={(e) => setStudentName(e.target.value)}
+                                    className="w-full border-4 border-indigo-200 rounded-2xl px-6 py-4 text-xl font-bold text-indigo-900 placeholder-indigo-300 focus:outline-none focus:border-pink-500 transition-colors"
+                                    required
+                                />
+                                <button type="submit" className="w-full bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 text-white font-black text-xl py-4 rounded-2xl shadow-lg transform hover:scale-105 transition-all">
+                                    BẮT ĐẦU NGAY!
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH BÁO CÁO CUỐI CÙNG
+            if (showReport) {
+                return (
+                    <div className="min-h-screen p-4 md:p-8">
+                        <div className="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl p-6 md:p-10 animate-pop">
+                            <div className="text-center mb-8">
+                                <h1 className="text-4xl font-black text-indigo-700 mb-2">🎉 CHÚC MỪNG {studentName.toUpperCase()} 🎉</h1>
+                                <p className="text-xl text-gray-600 font-bold">Bạn đã vượt qua chuỗi {questionsData.length} bài tập siêu đỉnh!</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                                <div className="bg-blue-100 rounded-2xl p-6 text-center border-b-4 border-blue-400 shadow-sm">
+                                    <h3 className="text-blue-800 font-black text-lg">TỔNG SỐ CÂU</h3>
+                                    <p className="text-4xl font-black text-blue-600 mt-2">{questionsData.length}</p>
+                                </div>
+                                <div className="bg-green-100 rounded-2xl p-6 text-center border-b-4 border-green-400 shadow-sm">
+                                    <h3 className="text-green-800 font-black text-lg">ĐÚNG LẦN ĐẦU</h3>
+                                    <p className="text-4xl font-black text-green-600 mt-2">{firstTryCorrect.length}</p>
+                                </div>
+                                <div className="bg-rose-100 rounded-2xl p-6 text-center border-b-4 border-rose-400 shadow-sm">
+                                    <h3 className="text-rose-800 font-black text-lg">CẦN ÔN TẬP</h3>
+                                    <p className="text-4xl font-black text-rose-600 mt-2">{questionsData.length - firstTryCorrect.length}</p>
+                                </div>
+                            </div>
+
+                            <h2 className="text-2xl font-black text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">Bảng Chi Tiết Câu Hỏi Đã Sai / Cần Xem Lại:</h2>
+                            <div className="overflow-x-auto rounded-xl border border-gray-200 max-h-[500px] custom-scrollbar overflow-y-auto">
+                                <table className="w-full text-left border-collapse">
+                                    <thead className="sticky top-0 bg-indigo-50 shadow-sm">
+                                        <tr className="text-indigo-800 font-bold">
+                                            <th className="p-4 border-b">Câu hỏi (Kèm đoạn trống)</th>
+                                            <th className="p-4 border-b text-center">Số lần mắc lỗi</th>
+                                            <th className="p-4 border-b">Đáp án đúng (chuẩn)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {questionsData.map((q, i) => {
+                                            if (wrongAttempts[i] > 0) {
+                                                return (
+                                                    <tr key={i} className="hover:bg-gray-50 border-b last:border-0">
+                                                        <td className="p-4 text-gray-700 font-semibold">{q.textParts.join("___")}</td>
+                                                        <td className="p-4 text-rose-600 font-bold text-center">{wrongAttempts[i]}</td>
+                                                        <td className="p-4 text-green-600 font-bold">
+                                                            {q.answers.map(ansArr => ansArr[0]).join(", ")}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            }
+                                            return null;
+                                        })}
+                                        {wrongAttempts.every(w => w === 0) && (
+                                            <tr>
+                                                <td colSpan="3" className="p-8 text-center text-green-600 font-black text-xl">
+                                                    Hoàn hảo! Không có câu nào bị sai! 🏆
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // MÀN HÌNH LÀM BÀI
+            const q = questionsData[currentIndex];
+
+            return (
+                <div className="min-h-screen flex flex-col relative">
+                    {/* Header: Thanh tiến độ & Dropdown Menu */}
+                    <div className="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-40">
+                        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                                <div className="bg-indigo-100 text-indigo-800 font-black px-4 py-2 rounded-full hidden md:block">
+                                    👩‍🎓 {studentName}
+                                </div>
+                            </div>
+                            
+                            {/* Thanh Tiến độ trung tâm */}
+                            <div className="flex-1 max-w-md mx-4 hidden md:block">
+                                <div className="flex justify-between text-sm font-bold text-gray-600 mb-1">
+                                    <span>Tiến độ làm bài</span>
+                                    <span>{totalCompleted} / {questionsData.length}</span>
+                                </div>
+                                <div className="h-3 w-full bg-gray-200 rounded-full overflow-hidden">
+                                    <div 
+                                        className="h-full bg-gradient-to-r from-green-400 to-blue-500 transition-all duration-500"
+                                        style={{ width: `${progressPercent}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+
+                            {/* Dropdown Menu Câu Hỏi */}
+                            <div className="relative">
+                                <button 
+                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-xl shadow transition-colors flex items-center space-x-2"
+                                >
+                                    <span>Câu {currentIndex + 1}</span>
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                
+                                {isDropdownOpen && (
+                                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
+                                        <div className="max-h-80 overflow-y-auto custom-scrollbar p-2">
+                                            {questionsData.map((item, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => navigateToQuestion(idx)}
+                                                    className={`w-full text-left px-4 py-2 rounded-lg font-bold flex justify-between items-center mb-1 transition-colors
+                                                        ${currentIndex === idx ? 'bg-indigo-100 text-indigo-800' : 'text-gray-600 hover:bg-gray-50'}
+                                                    `}
+                                                >
+                                                    <span>Câu {idx + 1}</span>
+                                                    {completed[idx] && <span className="text-green-500">✅</span>}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Progress bar mobile */}
+                    <div className="md:hidden bg-white px-4 py-2 shadow-sm">
+                        <div className="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                            <span>Tiến độ</span>
+                            <span>{totalCompleted} / {questionsData.length}</span>
+                        </div>
+                        <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                                className="h-full bg-gradient-to-r from-green-400 to-blue-500 transition-all duration-500"
+                                style={{ width: `${progressPercent}%` }}
+                            ></div>
+                        </div>
+                    </div>
+
+                    {/* Vùng bài tập */}
+                    <div className="flex-1 flex items-center justify-center p-4">
+                        <div className="max-w-4xl w-full bg-white rounded-3xl shadow-2xl p-6 md:p-10 relative overflow-hidden animate-pop">
+                            <div className="bg-amber-100 text-amber-800 font-bold px-4 py-2 rounded-xl inline-block mb-6 shadow-sm border border-amber-200">
+                                📝 {q.task}
+                            </div>
+
+                            {q.context && (
+                                <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl mb-6 text-xl font-bold text-gray-700">
+                                    "{q.context}"
+                                </div>
+                            )}
+
+                            <div className="text-2xl md:text-3xl font-extrabold text-gray-800 mb-10 leading-[3rem]">
+                                {q.textParts.map((part, index) => (
+                                    <React.Fragment key={index}>
+                                        <span dangerouslySetInnerHTML={{ __html: part }} />
+                                        {index < q.textParts.length - 1 && (
+                                            <input
+                                                type="text"
+                                                autoComplete="off"
+                                                value={currentInputs[index] || ""}
+                                                onChange={(e) => handleInputChange(index, e.target.value)}
+                                                className="bubbly-input mx-2 px-4 py-2 w-40 md:w-56 align-middle"
+                                                disabled={completed[currentIndex]}
+                                                autoFocus={index === 0}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' && !completed[currentIndex]) checkAnswer();
+                                                }}
+                                            />
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+
+                            <div className="flex justify-center mt-8 mb-6">
+                                {completed[currentIndex] ? (
+                                    <button 
+                                        onClick={closeFeedbackAndNext}
+                                        className="bg-green-500 hover:bg-green-600 text-white font-black text-xl py-3 px-10 rounded-full shadow-lg transform hover:-translate-y-1 transition-all"
+                                    >
+                                        Câu Tiếp Theo ➔
+                                    </button>
+                                ) : (
+                                    <button 
+                                        onClick={checkAnswer}
+                                        className="bg-gradient-to-r from-pink-500 to-indigo-500 hover:from-pink-600 hover:to-indigo-600 text-white font-black text-xl py-3 px-10 rounded-full shadow-lg transform hover:scale-105 transition-all"
+                                    >
+                                        Kiểm Tra Nhé! ✨
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="bg-gray-50 rounded-2xl p-5 border-2 border-dashed border-gray-200">
+                                <h4 className="text-indigo-600 font-black mb-2 flex items-center">
+                                    <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"></path></svg>
+                                    Lý Thuyết Ghi Nhớ
+                                </h4>
+                                <p className="text-gray-700 font-bold">{q.theory}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Nút Xem Báo Cáo - Xuất hiện khi xong */}
+                    {isAllFinished && !showReport && (
+                        <div className="fixed bottom-6 right-6 z-50">
+                            <button 
+                                onClick={() => setShowReport(true)}
+                                className="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-black py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all border-4 border-yellow-200"
+                            >
+                                🏆 Xem Báo Cáo
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Modal Phản hồi (Xanh/Đỏ) */}
+                    {feedback.visible && (
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                            <div className={`bg-white w-full max-w-lg rounded-3xl p-8 text-center shadow-2xl ${feedback.type === 'incorrect' ? 'animate-shake' : 'animate-pop'}`}>
+                                <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-6 shadow-inner 
+                                    ${feedback.type === 'correct' ? 'bg-green-100 text-green-500' : 'bg-red-100 text-red-500'}`}>
+                                    {feedback.type === 'correct' ? (
+                                        <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M5 13l4 4L19 7"></path></svg>
+                                    ) : (
+                                        <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    )}
+                                </div>
+                                <h2 className={`text-3xl font-black mb-4 ${feedback.type === 'correct' ? 'text-green-600' : 'text-red-600'}`}>
+                                    {feedback.message}
+                                </h2>
+                                
+                                {feedback.type === 'incorrect' ? (
+                                    <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded text-left mb-6">
+                                        <p className="text-red-800 font-bold mb-1">🔍 Hướng khắc phục:</p>
+                                        <p className="text-red-700 font-semibold">{feedback.hint}</p>
+                                    </div>
+                                ) : (
+                                    <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded text-left mb-6">
+                                        <p className="text-green-700 font-semibold">{feedback.hint}</p>
+                                    </div>
+                                )}
+                                
+                                <button 
+                                    onClick={closeFeedbackAndNext}
+                                    className={`font-black text-xl py-3 px-10 rounded-full text-white shadow-lg w-full transform hover:scale-105 transition-all
+                                        ${feedback.type === 'correct' ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600'}`}
+                                >
+                                    {feedback.type === 'correct' ? 'Qua Câu Kế Tiếp' : 'Thử Lại Ngay'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
